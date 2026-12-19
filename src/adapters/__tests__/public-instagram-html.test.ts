@@ -36,6 +36,19 @@ describe("public Instagram HTML parser", () => {
     });
   });
 
+  test.each(['"', "'"])(
+    "preserves angle brackets in %s-quoted captions",
+    (quote) => {
+      const html = `<meta property="og:url" content="https://www.instagram.com/alice/reel/ABC/">
+      <meta property="og:description" content=${quote}I <3 this > that${quote}>
+      <meta property="og:image" content="https://scontent.cdninstagram.com/image.jpg">`;
+
+      const post = Effect.runSync(parsePublicInstagramHtml(html, location));
+
+      expect(post.caption).toBe("I <3 this > that");
+    }
+  );
+
   test("rejects documents without canonical media metadata", async () => {
     const result = await Effect.runPromise(
       Effect.result(

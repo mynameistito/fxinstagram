@@ -8,7 +8,7 @@ import type {
 } from "@/domain/media.ts";
 
 const provider = "instagram-public-html";
-const metaTag = /<meta\s[^<>]*>/giu;
+const metaTag = /<meta\s(?:[^<>"']|"[^"]*"|'[^']*')*>/giu;
 
 const attribute =
   /\s(?<name>[:\w-]+)\s*=\s*(?:"(?<doubleValue>[^"]*)"|'(?<singleValue>[^']*)')/giu;

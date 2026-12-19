@@ -47,6 +47,8 @@ bun test __tests__/e2e
 
 The e2e suite starts a real Bun HTTP server with local Effect Layers. It never needs Instagram, provider credentials, or network access to an upstream provider.
 
+The `minimatch@^10.2.5` override keeps ESLint on minimatch 11.0.19 because Bun reports two advisories against 10.2.6. Remove the override once ESLint accepts a patched version and both `bun audit` and `bun run check` pass without it.
+
 ## Runtime Controls
 
 Requests receive an `X-Request-ID` correlation header. Optional HTTP telemetry records only operation, status, outcome, duration, and that ID. Metadata telemetry records provider-neutral cache outcome and retry count. Neither telemetry path includes captions, media URLs, request URLs, headers, response bodies, credentials, or provider causes.

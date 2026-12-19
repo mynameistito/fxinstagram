@@ -1,6 +1,7 @@
 import type { Effect } from "effect/Effect";
 
 export type HttpOperation = "content" | "media" | "oembed";
+
 export type HttpOutcome = "success" | "rejected" | "failure";
 
 /** Sanitized request telemetry; it intentionally contains no URL or user content. */

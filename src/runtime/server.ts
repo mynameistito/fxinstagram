@@ -37,23 +37,28 @@ const defaultConfig: MetadataConfig = {
 export const startServer = async (options: ServerOptions = {}) => {
   const origin =
     options.origin ?? new URL(`http://127.0.0.1:${options.port ?? 0}`);
+
   const config: EmbedServiceConfig = {
     mediaHosts: options.mediaHosts ?? new Set(["cdn.example"]),
     origin,
   };
+
   const layerOverrides: MetadataLayerOverrides = {
     cache: options.cache,
     source: options.source,
     telemetry: options.telemetry,
   };
+
   const layer = metadataLayer(
     options.metadata ?? defaultConfig,
     options.fixtures ?? new Map(),
     layerOverrides
   );
+
   const service = await Effect.runPromise(
     makeEmbedService(config).pipe(Effect.provide(layer))
   );
+
   const serverOptions: Bun.Serve.Options<undefined> = {
     fetch: makeRouter(service, {
       httpTelemetry: options.httpTelemetry,
@@ -61,9 +66,10 @@ export const startServer = async (options: ServerOptions = {}) => {
     }),
     port: options.port ?? 0,
   };
+
   if (options.hostname !== undefined) {
     serverOptions.hostname = options.hostname;
   }
-  const server = Bun.serve(serverOptions);
-  return server;
+
+  return Bun.serve(serverOptions);
 };

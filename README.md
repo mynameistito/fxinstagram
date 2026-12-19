@@ -47,6 +47,8 @@ bun test __tests__/e2e
 
 The e2e suite starts a real Bun HTTP server with local Effect Layers. It never needs Instagram, provider credentials, or network access to an upstream provider.
 
+The `minimatch@^10.2.5` override keeps ESLint on minimatch 11.0.19 because Bun reports two advisories against 10.2.6. Remove the override once ESLint accepts a patched version and both `bun audit` and `bun run check` pass without it.
+
 ## Runtime Controls
 
 Requests receive an `X-Request-ID` correlation header. Optional HTTP telemetry records only operation, status, outcome, duration, and that ID. Metadata telemetry records provider-neutral cache outcome and retry count. Neither telemetry path includes captions, media URLs, request URLs, headers, response bodies, credentials, or provider causes.
@@ -67,7 +69,7 @@ bun run alchemy:check
 
 The deployed Worker retrieves public Instagram pages and captioned embed documents without credentials, with a five-second budget for the combined operation. It uses Open Graph metadata for posts and posters, and extracts a direct MP4 URL when Instagram publishes one in the embed document. Responses must be HTML and are streamed with a 1 MiB limit; redirects are rejected. Upstream media URLs are normalized to the allowlisted `scontent.cdninstagram.com` CDN hostname. Local and deterministic test runtimes continue to use fixture JSON unless a metadata source is supplied explicitly.
 
-GitHub Actions requires repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. CI runs without credentials and uploads the bundled Worker as an artifact. The deployment workflow delegates exact-commit gating, GitHub deployment reporting, preview comments, and cleanup to `alchemy-deploy` v4.0.3, pinned by immutable commit SHA. After CI succeeds for the exact commit, same-repository pull requests deploy only that artifact and receive an updated URL comment; closing the PR destroys only its validated `pr-<number>` stage. A successful push to `main` deploys production. Fork pull requests run CI but never receive deployment credentials.
+GitHub Actions requires repository secrets named `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. CI runs without credentials and uploads the bundled Worker as an artifact. The deployment workflow delegates exact-commit gating, GitHub deployment reporting, preview comments, and cleanup to `alchemy-deploy` v4.0.4, pinned by immutable commit SHA. After CI succeeds for the exact commit, same-repository pull requests deploy only that artifact and receive an updated URL comment; closing the PR destroys only its validated `pr-<number>` stage. A successful push to `main` deploys production. Fork pull requests run CI but never receive deployment credentials.
 
 For an operator-driven development deployment, select a Cloudflare profile with `--profile` or `ALCHEMY_PROFILE` and run `bun run alchemy:deploy`. To roll back production, make a new commit that restores the previous application revision while retaining the beta.88 deployment dependencies and lockfile. The shared Cloudflare state store uses API v9. Earlier Alchemy clients cannot deploy against it. `alchemy destroy` is destructive; the automated cleanup workflow refuses every stage that is not shaped like `pr-<number>`.
 

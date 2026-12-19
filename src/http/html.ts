@@ -6,18 +6,23 @@ const escapeHtml = (value: string): string =>
       case "&": {
         return "&amp;";
       }
+
       case "<": {
         return "&lt;";
       }
+
       case ">": {
         return "&gt;";
       }
+
       case '"': {
         return "&quot;";
       }
+
       case "'": {
         return "&#39;";
       }
+
       default: {
         return character;
       }
@@ -154,6 +159,7 @@ export const renderDocument = (document: EmbedDocument): string => {
       ? ""
       : `<link rel="alternate" type="application/json+oembed" href="${escapeHtml(document.oEmbedUrl.toString())}">`,
   ].join("");
+
   return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(document.title)}</title>${tags}</head><body></body></html>`;
 };
 
@@ -163,12 +169,14 @@ export const htmlResponse = (
   status: 200 | 404 | 422 | 429 | 503
 ): Response => {
   const body = renderDocument(document);
+
   if (body.length > 16_384) {
     return new Response("embed response too large", {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
       status: 422,
     });
   }
+
   return new Response(body, {
     headers: {
       "Cache-Control": "public, max-age=60",

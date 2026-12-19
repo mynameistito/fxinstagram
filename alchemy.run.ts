@@ -9,6 +9,7 @@ import { Config, Effect } from "effect";
 const PROD_STAGE = "prod";
 const WORKER_NAME = "fxinstagram";
 const CUSTOM_DOMAIN = "ig.mynameistito.com";
+
 const isAlchemyDev = ["1", "true"].includes(
   process.env.ALCHEMY_DEV?.toLowerCase() ?? ""
 );
@@ -64,6 +65,7 @@ export const resolveWorkerIdentity = (stage: string): WorkerIdentity =>
 /** Declare the Worker with concrete stage-specific identity. */
 export const makeWorker = (stage: string) => {
   const identity = resolveWorkerIdentity(stage);
+
   return Cloudflare.Worker("FxinstagramWorker", {
     ...identity,
     env: workerEnvironment,

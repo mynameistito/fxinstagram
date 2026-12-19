@@ -31,6 +31,7 @@ export const metadataLayer = (
     MetadataTelemetryService,
     overrides?.telemetry ?? { record: () => Effect.void }
   );
+
   return Layer.effect(MetadataServiceTag, makeMetadataService).pipe(
     Layer.provide(
       Layer.mergeAll(

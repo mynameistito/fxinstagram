@@ -31,10 +31,13 @@ describe("local resilience and abuse controls", () => {
         const first = await fetch(`${server.url}p/ABC`, {
           headers: { "user-agent": "Discordbot" },
         });
+
         expect(first.status).toBe(422);
+
         const limited = await fetch(`${server.url}p/ABC`, {
           headers: { "user-agent": "Discordbot" },
         });
+
         expect(limited.status).toBe(429);
         expect(await limited.text()).not.toContain("malformed");
         expect(limited.headers.get("retry-after")).toBe("60");
@@ -51,9 +54,11 @@ describe("local resilience and abuse controls", () => {
           retryAfterMs: 1,
         }),
     };
+
     const timeout: InstagramMetadataSource = {
       find: () => Effect.never,
     };
+
     const run = (source: InstagramMetadataSource): Promise<number> =>
       withTestServer(
         {
@@ -72,9 +77,11 @@ describe("local resilience and abuse controls", () => {
           const response = await fetch(`${server.url}p/ABC`, {
             headers: { "user-agent": "Discordbot" },
           });
+
           return response.status;
         }
       );
+
     const statuses = await Promise.all([run(rateLimited), run(timeout)]);
     expect(statuses).toEqual([429, 503]);
   });
@@ -89,6 +96,7 @@ describe("local resilience and abuse controls", () => {
         }),
       put: (_key, _value, _ttl: Duration.Duration) => Effect.void,
     };
+
     await withTestServer(
       {
         cache,
@@ -99,6 +107,7 @@ describe("local resilience and abuse controls", () => {
         const cached = await fetch(`${server.url}p/ABC`, {
           headers: { "user-agent": "Discordbot" },
         });
+
         expect(cached.status).toBe(503);
         expect(await cached.text()).not.toContain("private cache detail");
 
@@ -125,6 +134,7 @@ describe("local resilience and abuse controls", () => {
             const unsafe = await fetch(`${unsafeServer.url}p/ABC`, {
               headers: { "user-agent": "Discordbot" },
             });
+
             expect(unsafe.status).toBe(422);
           }
         );

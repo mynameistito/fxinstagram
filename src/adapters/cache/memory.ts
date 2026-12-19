@@ -17,24 +17,27 @@ export const layerMemory = (config: MetadataConfig) =>
     Effect.gen(function* makeMemoryCache() {
       const clock = yield* Clock.Clock;
       const entries = new Map<string, Entry>();
+
       const get = (
         key: string
       ): Effect.Effect<InstagramPost | undefined, CacheError> =>
         Effect.gen(function* readMemoryCache() {
           const now = yield* clock.currentTimeMillis;
           const entry = entries.get(key);
-          if (entry === undefined || entry.expiresAt <= now) {
+
+          if (entry && entry.expiresAt <= now) {
             entries.delete(key);
-            return;
           }
-          return entry.value;
+
+          return entries.get(key)?.value;
         }).pipe(
           Effect.mapError((cause) => ({
-            _tag: "CacheUnavailable",
             cause,
+            _tag: "CacheUnavailable",
             operation: "get",
           }))
         );
+
       const put = (
         key: string,
         value: InstagramPost,
@@ -43,24 +46,29 @@ export const layerMemory = (config: MetadataConfig) =>
         Effect.gen(function* writeMemoryCache() {
           const now = yield* clock.currentTimeMillis;
           entries.delete(key);
+
           while (entries.size >= config.cacheMaxEntries) {
             const oldest = entries.keys().next();
+
             if (oldest.done) {
               break;
             }
+
             entries.delete(oldest.value);
           }
+
           entries.set(key, {
             expiresAt: now + Duration.toMillis(ttl),
             value,
           });
         }).pipe(
           Effect.mapError((cause) => ({
-            _tag: "CacheUnavailable",
             cause,
+            _tag: "CacheUnavailable",
             operation: "put",
           }))
         );
+
       return MetadataCacheService.of({ get, put });
     })
   );

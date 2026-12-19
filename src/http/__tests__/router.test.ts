@@ -34,6 +34,7 @@ describe("real Bun HTTP router", () => {
         const response = await fetch(`${server.url}p/ABC`, {
           redirect: "manual",
         });
+
         expect(response.status).toBe(302);
         expect(response.headers.get("location")).toBe(
           "https://instagram.com/p/ABC"
@@ -53,6 +54,7 @@ describe("real Bun HTTP router", () => {
         const page = await fetch(`${server.url}p/ABC`, {
           headers: { "user-agent": "Discordbot" },
         });
+
         const body = await page.text();
         expect(page.status).toBe(200);
         expect(page.headers.get("content-type")).toContain("text/html");
@@ -67,17 +69,20 @@ describe("real Bun HTTP router", () => {
           `${server.url}oembed?url=https%3A%2F%2Finstagram.com%2Fp%2FABC`,
           { headers: { "user-agent": "Discordbot" } }
         );
+
         // SAFETY: The test server returns the fixed oEmbed shape for this request.
         const oembedBody = (await oembed.json()) as {
           provider_name: string;
           title: string;
         };
+
         expect(oembedBody.provider_name).toBe("fxinstagram");
         expect(oembedBody.title).toBe("fxinstagram embed");
 
         const media = await fetch(`${server.url}images/ABC/0`, {
           redirect: "manual",
         });
+
         expect(media.status).toBe(302);
         expect(media.headers.get("location")).toBe(
           "https://cdn.example/image.jpg"

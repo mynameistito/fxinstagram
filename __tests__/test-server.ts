@@ -8,6 +8,7 @@ export const withTestServer = async <Result>(
   run: (server: TestServer) => Promise<Result>
 ): Promise<Result> => {
   const server = await startServer(options);
+
   try {
     return await run(server);
   } finally {

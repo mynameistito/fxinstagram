@@ -105,12 +105,14 @@ describe("local real-entrypoint route contracts", () => {
           ...bot,
           redirect: "manual",
         });
+
         expect(image.status).toBe(302);
         expect(image.headers.get("location")).toContain(`/images/ABC/0`);
 
         const video = await fetch(`${server.url}videos/REEL/0`, {
           redirect: "manual",
         });
+
         expect(video.status).toBe(302);
         expect(video.headers.get("location")).toBe(
           "https://cdn.example/video.mp4"

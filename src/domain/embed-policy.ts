@@ -19,18 +19,23 @@ export const selectMedia = (
   if (media.length === 0) {
     return Effect.fail({ _tag: "MediaMissing" });
   }
+
   if (request.mode === "gallery") {
     return Effect.succeed({ _tag: "gallery", items: media });
   }
+
   const selected = media[request.location.mediaIndex];
+
   if (selected === undefined) {
     return Effect.fail({
       _tag: "MediaIndexOutOfRange",
       index: request.location.mediaIndex,
     });
   }
+
   if (selected.type === "image") {
     return Effect.succeed({ _tag: "image", media: selected });
   }
+
   return Effect.succeed({ _tag: "video", media: selected });
 };

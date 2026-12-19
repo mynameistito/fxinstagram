@@ -17,6 +17,7 @@ describe("runtime configuration", () => {
     const config = Effect.runSync(
       parseAppConfig({ ...valid, METADATA_PROVIDER_TOKEN: "secret-token" })
     );
+
     expect(config.publicOrigin.href).toBe("https://fxinstagram.example/");
     expect(config.allowedMediaHosts).toEqual(
       new Set(["cdn.example", "media.example"])
@@ -33,6 +34,7 @@ describe("runtime configuration", () => {
       const config = Effect.runSync(
         parseAppConfig({ ...valid, PUBLIC_ORIGIN: publicOrigin })
       );
+
       expect(config.publicOrigin.href).toBe(publicOrigin);
     }
 

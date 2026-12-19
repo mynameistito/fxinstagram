@@ -45,6 +45,7 @@ describe("HTTP policies and projection", () => {
       imageWidth: 1080,
       title: "<unsafe> & title",
     });
+
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain("&quot;quoted&quot;");
     expect(html).not.toContain("<script>");
@@ -70,6 +71,7 @@ describe("HTTP policies and projection", () => {
       title: "@alice",
       videoUrl: new URL("https://scontent.cdninstagram.com/video.mp4?a=1&b=2"),
     });
+
     expect(html).toContain('property="og:video:type" content="video/mp4"');
     expect(html).toContain(
       'property="og:image" content="https://scontent.cdninstagram.com/poster.jpg"'

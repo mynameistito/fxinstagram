@@ -9,19 +9,23 @@ import { parseInstagramUrl } from "@/domain/instagram-url.ts";
 const location = Effect.runSync(
   parseInstagramUrl("https://instagram.com/reel/ABC")
 );
+
 const html = `<!doctype html><meta property="og:title" content="@alice on Instagram"><meta property="og:description" content="caption"><meta property="og:image" content="https://scontent.cdninstagram.com/image.jpg"><meta property="og:url" content="https://www.instagram.com/alice/reel/ABC/">`;
 
 describe("public Instagram metadata source", () => {
   test("requests the canonical public page and parses its response", async () => {
     const requested: URL[] = [];
+
     const source = makePublicInstagramSource((input, init) => {
       requested.push(new URL(input.toString()));
       expect(init?.redirect).toBe("manual");
       expect(init?.signal).toBeInstanceOf(AbortSignal);
+
       return Promise.resolve(
         new Response(html, { headers: { "content-type": "text/html" } })
       );
     });
+
     const post = await Effect.runPromise(source.find(location));
     expect(requested.map((url) => url.href)).toEqual([
       "https://www.instagram.com/reel/ABC/?img_index=1",
@@ -36,12 +40,15 @@ describe("public Instagram metadata source", () => {
 
   test("passes a requested carousel index to upstream page and embed requests", async () => {
     const requested: string[] = [];
+
     const source = makePublicInstagramSource((input) => {
       requested.push(input.toString());
+
       return Promise.resolve(
         new Response(html, { headers: { "content-type": "text/html" } })
       );
     });
+
     await Effect.runPromise(source.find(carouselLocation));
     expect(requested.slice(0, 2)).toEqual([
       "https://www.instagram.com/p/ABC/?img_index=1",
@@ -53,8 +60,10 @@ describe("public Instagram metadata source", () => {
     const requestedLocation = Effect.runSync(
       parseInstagramUrl("https://instagram.com/p/ABC?img_index=2")
     );
+
     const carouselHtml = `<!doctype html><meta property="og:title" content="@alice on Instagram"><meta property="og:image" content="https://scontent.cdninstagram.com/first.jpg"><meta property="og:image" content="https://scontent.cdninstagram.com/second.jpg"><meta property="og:url" content="https://www.instagram.com/p/ABC/">`;
     const embed = String.raw`<script>"video_url":"https:\\/\\/instagram.example.fbcdn.net\\/video.mp4"</script>`;
+
     const source = makePublicInstagramSource((input) =>
       Promise.resolve(
         new Response(
@@ -79,9 +88,11 @@ describe("public Instagram metadata source", () => {
 
   test("follows only bounded Instagram HTTPS redirects", async () => {
     const requested: string[] = [];
+
     const source = makePublicInstagramSource((input) => {
       const url = input.toString();
       requested.push(url);
+
       if (url === "https://www.instagram.com/reel/ABC/?img_index=1") {
         return Promise.resolve(
           new Response(null, {
@@ -92,10 +103,12 @@ describe("public Instagram metadata source", () => {
           })
         );
       }
+
       return Promise.resolve(
         new Response(html, { headers: { "content-type": "text/html" } })
       );
     });
+
     await Effect.runPromise(source.find(location));
     expect(requested.slice(0, 2)).toEqual([
       "https://www.instagram.com/reel/ABC/?img_index=1",
@@ -110,6 +123,7 @@ describe("public Instagram metadata source", () => {
         })
       )
     );
+
     expect(
       await Effect.runPromise(Effect.result(unsafe.find(location)))
     ).toMatchObject({
@@ -120,6 +134,7 @@ describe("public Instagram metadata source", () => {
 
   test("prefers a playable video from the embed document", async () => {
     const embed = String.raw`<script>"video_url":"https:\\/\\/instagram.example.fbcdn.net\\/video.mp4"</script>`;
+
     const source = makePublicInstagramSource((input) =>
       Promise.resolve(
         new Response(input.toString().includes("/embed/") ? embed : html, {
@@ -127,6 +142,7 @@ describe("public Instagram metadata source", () => {
         })
       )
     );
+
     const post = await Effect.runPromise(source.find(location));
     expect(post.media).toEqual([
       {
@@ -141,11 +157,13 @@ describe("public Instagram metadata source", () => {
     const notFound = makePublicInstagramSource(() =>
       Promise.resolve(new Response("", { status: 404 }))
     );
+
     const limited = makePublicInstagramSource(() =>
       Promise.resolve(
         new Response("", { headers: { "retry-after": "12" }, status: 429 })
       )
     );
+
     expect(
       await Effect.runPromise(Effect.result(notFound.find(location)))
     ).toMatchObject({
@@ -170,6 +188,7 @@ describe("public Instagram metadata source", () => {
         new Response("{}", { headers: { "content-type": "application/json" } })
       )
     );
+
     const oversized = makePublicInstagramSource(() =>
       Promise.resolve(
         new Response("x".repeat(1_048_577), {
@@ -177,6 +196,7 @@ describe("public Instagram metadata source", () => {
         })
       )
     );
+
     expect(
       await Effect.runPromise(Effect.result(invalid.find(location)))
     ).toMatchObject({

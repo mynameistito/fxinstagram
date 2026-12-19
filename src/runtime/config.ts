@@ -27,6 +27,7 @@ const positiveInteger = (
   value: string
 ): Effect.Effect<number, ConfigurationError> => {
   const parsed = Number(value);
+
   return Number.isSafeInteger(parsed) && parsed > 0
     ? Effect.succeed(parsed)
     : Effect.fail(new ConfigurationError({ field, reason: "invalid" }));
@@ -36,19 +37,24 @@ const parseOrigin = (value: string): Effect.Effect<URL, ConfigurationError> => {
   try {
     const origin = new URL(value);
     const hasCredentials = origin.username !== "" || origin.password !== "";
+
     const hasPathOrQuery =
       origin.pathname !== "/" || origin.search !== "" || origin.hash !== "";
+
     const isLoopback = new Set(["localhost", "127.0.0.1", "[::1]"]).has(
       origin.hostname.toLowerCase()
     );
+
     const hasSafeProtocol =
       origin.protocol === "https:" ||
       (origin.protocol === "http:" && isLoopback);
+
     if (!hasSafeProtocol || hasCredentials || hasPathOrQuery) {
       return Effect.fail(
         new ConfigurationError({ field: "PUBLIC_ORIGIN", reason: "invalid" })
       );
     }
+
     return Effect.succeed(origin);
   } catch {
     return Effect.fail(
@@ -61,6 +67,7 @@ const parseHosts = (
   value: string
 ): Effect.Effect<ReadonlySet<string>, ConfigurationError> => {
   const hosts = value.split(",").map((host) => host.trim().toLowerCase());
+
   if (
     hosts.length === 0 ||
     hosts.some(
@@ -78,6 +85,7 @@ const parseHosts = (
       })
     );
   }
+
   return Effect.succeed(new Set(hosts));
 };
 
@@ -93,6 +101,7 @@ export const parseAppConfig = (
 ): Effect.Effect<AppConfig, ConfigurationError> =>
   Effect.gen(function* parseConfig() {
     let raw: Schema.Schema.Type<typeof RawEnvironment>;
+
     try {
       raw = Schema.decodeUnknownSync(RawEnvironment)(
         requiredEnvironment(input)
@@ -102,26 +111,33 @@ export const parseAppConfig = (
         new ConfigurationError({ field: "environment", reason: "missing" })
       );
     }
+
     const publicOrigin = yield* parseOrigin(raw.PUBLIC_ORIGIN);
+
     const metadataTimeoutMs = yield* positiveInteger(
       "METADATA_TIMEOUT_MS",
       raw.METADATA_TIMEOUT_MS
     );
+
     const metadataCacheTtlSeconds = yield* positiveInteger(
       "METADATA_CACHE_TTL_SECONDS",
       raw.METADATA_CACHE_TTL_SECONDS
     );
+
     const allowedMediaHosts = yield* parseHosts(raw.ALLOWED_MEDIA_HOSTS);
     const credential = input.METADATA_PROVIDER_TOKEN?.trim();
+
     const result: AppConfig = {
       allowedMediaHosts,
       metadataCacheTtlSeconds,
       metadataTimeoutMs,
       publicOrigin,
     };
+
     if (credential !== undefined) {
       return { ...result, providerCredential: Redacted.make(credential) };
     }
+
     return result;
   });
 
@@ -133,11 +149,13 @@ export const localEnvironment = (input: Environment = process.env) => {
     PUBLIC_ORIGIN:
       input.PUBLIC_ORIGIN ?? `http://127.0.0.1:${input.PORT ?? "8787"}`,
   } satisfies Environment;
+
   if (input.METADATA_PROVIDER_TOKEN !== undefined) {
     return {
       ...result,
       METADATA_PROVIDER_TOKEN: input.METADATA_PROVIDER_TOKEN,
     };
   }
+
   return result;
 };
